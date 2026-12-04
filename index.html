@@ -2,6 +2,7 @@
 
 <html class="dark" lang="id">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <title>BLiP Field Ops — Daily Report &amp; DocuWork Integrated</title>
@@ -994,6 +995,9 @@
     else localStorage.removeItem(QUEUE_KEY);
   }
   function renderAccount() {
+    for (const id of ['btn-cloud-login','btn-cloud-signup','cloud-full-name','cloud-email','cloud-password']) {
+      const el = $(id); if (el) { el.disabled = !!currentUser; el.classList.toggle('opacity-50', !!currentUser); }
+    }
     const locked = !currentUser || !membershipReady || membershipBusy || !!currentProfile?.team_id;
     for (const id of ['btn-cloud-create-team','btn-cloud-join-team','cloud-team-name','cloud-invite-code']) {
       const el = $(id); if (el) { el.disabled = locked; el.classList.toggle('opacity-50', locked); }
@@ -1086,7 +1090,9 @@
     return client;
   }
   async function signUp() {
+    if (currentUser) { say('Akun sudah login. Logout terlebih dahulu untuk mendaftar akun lain.'); return; }
     await ensureConnected();
+    if (currentUser) return;
     const fullName = ($('cloud-full-name')?.value || '').trim();
     const email = ($('cloud-email')?.value || '').trim();
     const password = $('cloud-password')?.value || '';
@@ -1098,9 +1104,13 @@
     say(data.session ? 'Akun berhasil dibuat dan login.' : 'Akun berhasil didaftarkan. Cek email untuk konfirmasi, lalu login.');
   }
   async function signIn() {
-    await ensureConnected();
+    if (currentUser) { say('Akun sudah login. Logout terlebih dahulu untuk mengganti akun.'); return; }
     const email = ($('cloud-email')?.value || '').trim();
     const password = $('cloud-password')?.value || '';
+    if (!email || !password) { say('Isi email dan password secara manual sebelum login.', true); return; }
+    if (!$('cloud-email').checkValidity()) { say('Format email tidak valid.', true); return; }
+    await ensureConnected();
+    if (currentUser) { say('Sesi login sudah aktif.'); return; }
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) throw error;
     currentUser = data.user;
@@ -1298,7 +1308,7 @@
   }
   async function runAction(fn) {
     try { await fn(); }
-    catch (err) { console.error(err); say(err?.message || 'Terjadi kesalahan pada Cloud Database.', true); setBadge('Cloud error', 'error'); }
+    catch (err) { console.error(err); say(err?.message || 'Terjadi kesalahan pada Cloud Database.', true); if (!currentTeam) setBadge('Cloud error', 'error'); }
   }
   function bindUI() {
     const config = configFromStorage() || {url:'https://lgmncshjohzvotpgpcbx.supabase.co',key:'sb_publishable_D5X7mcKR-VSyyMcqtrMxHQ_ug0oVrXz'};
