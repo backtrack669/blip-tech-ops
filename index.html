@@ -2,7 +2,7 @@
 
 <html class="dark" lang="id">
 <head>
-<link rel="icon" href="data:,">
+<link href="data:," rel="icon"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <title>BLiP Field Ops — Daily Report &amp; DocuWork Integrated</title>
@@ -66,9 +66,9 @@
       .no-print { display: none !important; }
     }
   </style>
-<style>body:not(.auth-open)>header,body:not(.auth-open)>aside,body:not(.auth-open)>main,body:not(.auth-open)>#sidebar-backdrop{display:none!important}#auth-gate{position:fixed;inset:0;z-index:9999;background:#181818;display:grid;place-items:center;overflow:auto;padding:20px}body.auth-open #auth-gate{display:none}#auth-gate input{width:100%;background:#1c1c1c;border:1px solid #444;border-radius:8px;padding:12px;color:white}#auth-gate button{padding:10px;border-radius:8px}#auth-gate button:disabled{opacity:.5}</style></head>
+<style>body:not(.auth-open)>header,body:not(.auth-open)>aside,body:not(.auth-open)>main,body:not(.auth-open)>#sidebar-backdrop{display:none!important}#auth-gate{position:fixed;inset:0;z-index:9999;background:#181818;display:grid;place-items:center;overflow:auto;padding:20px}body.auth-open #auth-gate{display:none}#auth-gate input{width:100%;background:#1c1c1c;border:1px solid #444;border-radius:8px;padding:12px;color:white}#auth-gate button{padding:10px;border-radius:8px}#auth-gate button:disabled{opacity:.5}</style><style>#nav-superadmin[hidden],#superadmin-panel[hidden]{display:none!important}</style></head>
 <body class="min-h-screen flex flex-col md:flex-row bg-blip-bg text-gray-100">
-<section id="auth-gate" aria-label="Login BLiP"><div style="width:min(100%,420px);background:#242424;border:1px solid #383838;border-radius:18px;padding:28px" class="space-y-4"><div class="text-center"><div style="background:#FB5F08;width:48px;height:48px;border-radius:12px;margin:auto;display:grid;place-items:center;font-size:26px;font-weight:bold">B</div><h1 class="text-2xl font-bold mt-3">BLiP Field Ops</h1><p class="text-xs text-gray-400">Technical Operations · v1.1</p></div><form id="gate-form" class="space-y-3"><label class="block text-xs">Nama lengkap (untuk registrasi)<input id="gate-name" autocomplete="name"></label><label class="block text-xs">Email<input id="gate-email" type="email" autocomplete="username" required></label><label class="block text-xs">Password<input id="gate-password" type="password" autocomplete="current-password"></label><button id="gate-login" type="submit" class="w-full bg-blip-orange font-bold">Sign In</button><button id="gate-register" type="button" class="w-full border border-blip-border">Daftar akun</button><button id="gate-reset" type="button" class="w-full text-blip-gold text-xs">Lupa password?</button><button id="gate-new-password" type="button" class="w-full bg-blip-orange" hidden>Simpan password baru</button></form><p id="gate-feedback" role="status" class="text-xs text-gray-300">Memeriksa sesi...</p><p class="text-center text-xs text-gray-500">Secured by Supabase Authentication</p></div></section>
+<section aria-label="Login BLiP" id="auth-gate"><div class="space-y-4" style="width:min(100%,420px);background:#242424;border:1px solid #383838;border-radius:18px;padding:28px"><div class="text-center"><div style="background:#FB5F08;width:48px;height:48px;border-radius:12px;margin:auto;display:grid;place-items:center;font-size:26px;font-weight:bold">B</div><h1 class="text-2xl font-bold mt-3">BLiP Field Ops</h1><p class="text-xs text-gray-400">Technical Operations · v1.1</p></div><form class="space-y-3" id="gate-form"><label class="block text-xs">Nama lengkap (untuk registrasi)<input autocomplete="name" id="gate-name"/></label><label class="block text-xs">Email<input autocomplete="username" id="gate-email" required="" type="email"/></label><label class="block text-xs">Password<input autocomplete="current-password" id="gate-password" type="password"/></label><button class="w-full bg-blip-orange font-bold" id="gate-login" type="submit">Sign In</button><button class="w-full border border-blip-border" id="gate-register" type="button">Daftar akun</button><button class="w-full text-blip-gold text-xs" id="gate-reset" type="button">Lupa password?</button><button class="w-full bg-blip-orange" hidden="" id="gate-new-password" type="button">Simpan password baru</button></form><p class="text-xs text-gray-300" id="gate-feedback" role="status">Memeriksa sesi...</p><p class="text-center text-xs text-gray-500">Secured by Supabase Authentication</p></div></section>
 <!-- MOBILE TOP BAR -->
 <header class="md:hidden flex items-center justify-between px-4 py-3 bg-blip-panel border-b border-blip-border sticky top-0 z-40 no-print">
 <div class="flex items-center gap-2.5">
@@ -103,7 +103,7 @@
 <!-- Navigation Menu -->
 <nav class="p-3 space-y-1.5 overflow-y-auto max-h-[calc(100vh-190px)]">
 <div class="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">Modul Laporan Aktif</div>
-<button class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition bg-blip-orange text-white shadow" data-module="quick-report">
+<button class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition bg-blip-orange text-white shadow" data-module="performance" type="button"><span>▥</span><div class="flex-1"><div>Dashboard Performa</div><div class="text-[10px] opacity-80">Monitoring Quick Report</div></div></button><button class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition text-gray-300" data-module="quick-report">
 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 <div class="flex-1">
 <div>Quick Report</div>
@@ -166,7 +166,7 @@
 <div class="text-[10px] text-gray-400">IndexedDB Offline Storage</div>
 </div>
 </button>
-</nav>
+<button class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm text-gray-300" data-module="superadmin" hidden="" id="nav-superadmin"><span>◆</span><div><div>Super Admin</div><div class="text-[10px]">Administration</div></div></button></nav>
 </div>
 <!-- Shared Core Status Footer -->
 <div class="p-4 border-t border-blip-border bg-black/20 text-xs space-y-1.5">
@@ -176,9 +176,9 @@
 </div>
 <div class="flex items-center justify-between">
 <span class="text-gray-400">Teknisi Default</span>
-<span id="sidebar-user" class="text-blip-gold font-medium">—</span>
+<span class="text-blip-gold font-medium" id="sidebar-user">—</span>
 </div>
-<div id="sidebar-role" class="text-gray-400"></div><button id="sidebar-profile" class="text-blip-gold mr-3">Profil & Tim</button><button id="sidebar-logout" class="text-rose-300">Logout</button><div class="text-[10px] text-gray-500 pt-1">PT BLiP Integrator Provider • NTB</div>
+<div class="text-gray-400" id="sidebar-role"></div><button class="text-blip-gold mr-3" id="sidebar-profile">Profil &amp; Tim</button><button class="text-rose-300" id="sidebar-logout">Logout</button><div class="text-[10px] text-gray-500 pt-1">PT BLiP Integrator Provider • NTB</div>
 </div>
 </aside>
 <!-- MAIN WORKSPACE AREA -->
@@ -187,7 +187,7 @@
 <!-- ========================================================= -->
 <!-- MODULE 1: QUICK REPORT (TEKS & WHATSAPP)                  -->
 <!-- ========================================================= -->
-<section class="module-section space-y-5" id="mod-quick-report">
+<section class="module-section space-y-5" id="mod-performance"><h1 class="text-2xl font-bold text-white">Dashboard Performa</h1><p class="text-sm text-gray-400">Berdasarkan Quick Report unik yang tersimpan di Supabase, per akun pengirim.</p><div class="bg-blip-panel border border-blip-border rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-white"><label>Mulai<input class="block w-full bg-blip-card rounded p-2" id="perf-from" type="date"/></label><label>Sampai<input class="block w-full bg-blip-card rounded p-2" id="perf-to" type="date"/></label><label>Periode<select class="block w-full bg-blip-card rounded p-2" id="perf-period"><option value="month">Bulan ini</option><option value="today">Hari ini</option><option value="week">Minggu ini</option><option value="custom">Custom</option></select></label><label>Tim<select class="block w-full bg-blip-card rounded p-2" id="perf-team"></select></label><label>Teknisi<select class="block w-full bg-blip-card rounded p-2" id="perf-user"></select></label><label>Aktivitas<select class="block w-full bg-blip-card rounded p-2" id="perf-activity"></select></label><label>Status<select class="block w-full bg-blip-card rounded p-2" id="perf-status"></select></label><button class="bg-blip-orange rounded p-2 text-white" id="perf-refresh">Muat ulang</button></div><p class="text-sm text-gray-400" id="perf-message" role="status"></p><div class="space-y-4" id="perf-output"></div></section><section class="module-section space-y-5 hidden" id="mod-quick-report">
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blip-border pb-4">
 <div>
 <h2 class="text-xl font-bold text-white flex items-center gap-2">
@@ -204,8 +204,8 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
 <label class="block text-xs font-semibold text-gray-300 mb-1">Tanggal Pekerjaan</label>
-<input class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-sm text-white focus:border-blip-orange focus:outline-none" id="qr-date" type="date"/>
-</div>
+<input class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-sm text-white focus:border-blip-orange focus:outline-none" id="qr-date" type="date">
+</input></div>
 <div>
 <label class="block text-xs font-semibold text-gray-300 mb-1">BSC / BTS Terkait</label>
 <select class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-sm text-white focus:border-blip-orange focus:outline-none" id="qr-bsc">
@@ -251,12 +251,12 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
 <label class="block text-xs font-semibold text-gray-300 mb-1">Nama Pelanggan / Site</label>
-<input class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-sm text-white focus:border-blip-orange focus:outline-none" id="qr-customer" placeholder="Contoh: BPDAS Dodokan Moyosari" type="text"/>
-</div>
+<input class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-sm text-white focus:border-blip-orange focus:outline-none" id="qr-customer" placeholder="Contoh: BPDAS Dodokan Moyosari" type="text">
+</input></div>
 <div>
 <label class="block text-xs font-semibold text-gray-300 mb-1">Alamat / Lokasi</label>
-<input class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-sm text-white focus:border-blip-orange focus:outline-none" id="qr-address" placeholder="Contoh: Jl. Majapahit, Mataram" type="text"/>
-</div>
+<input class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-sm text-white focus:border-blip-orange focus:outline-none" id="qr-address" placeholder="Contoh: Jl. Majapahit, Mataram" type="text">
+</input></div>
 </div>
 <div class="grid grid-cols-2 gap-3">
 <div>
@@ -299,7 +299,7 @@
 </div>
 </div>
 </div>
-</section>
+</section><section class="module-section hidden" id="mod-superadmin"><section class="rounded-xl border border-blip-border bg-blip-panel p-4 space-y-3 text-white" hidden="" id="superadmin-panel"><h3 class="font-bold text-blip-gold">Super Admin — Seluruh Tim</h3><p class="text-xs text-gray-400">Akses lintas tim dan pengelolaan role anggota. Rekap cloud di bawah menampilkan laporan lintas tim.</p><button class="bg-blip-card border border-blip-border rounded p-2" id="superadmin-refresh" type="button">Muat pengguna &amp; tim</button><div class="text-xs space-y-2" id="superadmin-results"></div></section></section>
 <!-- ========================================================= -->
 <!-- MODULE 2: DAILY REPORT TEKNIS                             -->
 <!-- ========================================================= -->
@@ -383,74 +383,72 @@
             Ekspor Arsip Lokal CSV
           </button>
 </div>
-
 <div class="bg-blip-card border border-blip-border rounded-2xl p-4 sm:p-5 space-y-4">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-    <div>
-      <h3 class="text-sm font-bold text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Supabase Cloud Database</h3>
-      <p class="text-[11px] text-gray-400 mt-1">Konfigurasi project, login anggota, dan pengelolaan tim BLiP.</p>
-    </div>
-    <span id="cloud-status-badge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-gray-700 text-gray-300">Belum dikonfigurasi</span>
-  </div>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-    <div>
-      <label class="block text-xs font-semibold text-gray-300 mb-1">Project URL</label>
-      <input id="cloud-project-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2.5 text-xs text-white focus:border-blip-orange focus:outline-none" autocomplete="url">
-    </div>
-    <div>
-      <label class="block text-xs font-semibold text-gray-300 mb-1">Publishable / anon key</label>
-      <input id="cloud-publishable-key" type="password" placeholder="sb_publishable_... atau anon key" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2.5 text-xs text-white focus:border-blip-orange focus:outline-none" autocomplete="off">
-    </div>
-  </div>
-  <div class="flex flex-wrap gap-2 items-center">
-    <button id="btn-cloud-connect" type="button" class="px-4 py-2 rounded-lg bg-blip-orange hover:bg-blip-orangeHover text-white text-xs font-bold">Simpan Konfigurasi &amp; Hubungkan</button>
-    <button id="btn-cloud-disconnect" type="button" class="px-4 py-2 rounded-lg bg-blip-panel border border-blip-border text-gray-300 text-xs font-semibold">Putuskan koneksi</button>
-    <span class="text-[10px] text-gray-500">Key ini boleh dipakai di browser; jangan gunakan service_role / secret key.</span>
-  </div>
-  <div class="border-t border-blip-border pt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
-    <div class="space-y-2.5">
-      <h4 class="text-xs font-bold text-blip-gold">Akun teknisi</h4>
-      <input id="cloud-full-name" type="text" placeholder="Nama lengkap teknisi" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white focus:border-blip-orange focus:outline-none" autocomplete="name">
-      <input id="cloud-email" type="email" placeholder="Email" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white focus:border-blip-orange focus:outline-none" autocomplete="username">
-      <input id="cloud-password" type="password" placeholder="Password (minimal 6 karakter)" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white focus:border-blip-orange focus:outline-none" autocomplete="current-password">
-      <div class="flex flex-wrap gap-2">
-        <button id="btn-cloud-signup" type="button" class="px-3 py-2 rounded-lg bg-blip-panel border border-blip-border text-white text-xs font-semibold">Daftar akun</button>
-        <button id="btn-cloud-login" type="button" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold">Login</button>
-        <button id="btn-cloud-logout" type="button" class="hidden px-3 py-2 rounded-lg bg-rose-900/70 border border-rose-700 text-rose-200 text-xs font-semibold">Logout</button>
-      </div>
-      <p id="cloud-user-status" class="text-[11px] text-gray-400">Belum login.</p>
-    </div>
-    <div class="space-y-2.5">
-      <h4 class="text-xs font-bold text-blip-gold">Tim / organisasi</h4>
-      <input id="cloud-team-name" type="text" placeholder="Nama tim, contoh: Tim Teknisi NTB" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white focus:border-blip-orange focus:outline-none">
-      <button id="btn-cloud-create-team" type="button" class="w-full px-3 py-2 rounded-lg bg-blip-orange hover:bg-blip-orangeHover text-white text-xs font-bold">Buat tim baru (Admin)</button>
-      <div class="flex gap-2">
-        <input id="cloud-invite-code" type="text" placeholder="Kode undangan tim" class="min-w-0 flex-1 bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white uppercase focus:border-blip-orange focus:outline-none">
-        <button id="btn-cloud-join-team" type="button" class="px-3 py-2 rounded-lg bg-blip-panel border border-blip-border text-white text-xs font-semibold">Gabung</button>
-      </div>
-      <div id="cloud-team-status" class="rounded-lg bg-blip-panel border border-blip-border p-3 text-[11px] text-gray-400">Belum tergabung dalam tim.</div>
-    </div>
-  </div>
-  <div class="border-t border-blip-border pt-3 flex flex-wrap justify-between items-center gap-2">
-    <p class="text-[10px] text-gray-500">Quick Report masuk ke cloud saat disimpan. Daily Report disinkronkan sebagai snapshot aktivitas (tanpa foto/base64).</p>
-    <button id="btn-cloud-refresh" type="button" class="px-3 py-2 rounded-lg bg-blip-panel border border-blip-border text-blip-gold text-xs font-semibold">Refresh rekap tim</button>
-  </div>
-  <section id="superadmin-panel" hidden class="rounded-xl border border-blip-border bg-blip-panel p-4 space-y-3 text-white"><h3 class="font-bold text-blip-gold">Super Admin — Seluruh Tim</h3><p class="text-xs text-gray-400">Akses lintas tim dan pengelolaan role anggota. Rekap cloud di bawah menampilkan laporan lintas tim.</p><button id="superadmin-refresh" type="button" class="bg-blip-card border border-blip-border rounded p-2">Muat pengguna &amp; tim</button><div id="superadmin-results" class="text-xs space-y-2"></div></section>
-<div id="cloud-records-list" class="space-y-2">
-    <div class="rounded-xl border border-blip-border bg-blip-panel p-4 text-center text-[11px] text-gray-500">Hubungkan Supabase dan login untuk melihat arsip tim.</div>
-  </div>
-  <div id="cloud-daily-list" class="space-y-2"></div>
-  <p id="cloud-feedback" role="status" class="text-[11px] text-gray-400" aria-live="polite"></p>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<h3 class="text-sm font-bold text-white flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Supabase Cloud Database</h3>
+<p class="text-[11px] text-gray-400 mt-1">Konfigurasi project, login anggota, dan pengelolaan tim BLiP.</p>
+</div>
+<span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-gray-700 text-gray-300" id="cloud-status-badge">Belum dikonfigurasi</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-semibold text-gray-300 mb-1">Project URL</label>
+<input autocomplete="url" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2.5 text-xs text-white focus:border-blip-orange focus:outline-none" id="cloud-project-url" placeholder="https://xxxx.supabase.co" type="url"/>
+</div>
+<div>
+<label class="block text-xs font-semibold text-gray-300 mb-1">Publishable / anon key</label>
+<input autocomplete="off" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2.5 text-xs text-white focus:border-blip-orange focus:outline-none" id="cloud-publishable-key" placeholder="sb_publishable_... atau anon key" type="password"/>
+</div>
+</div>
+<div class="flex flex-wrap gap-2 items-center">
+<button class="px-4 py-2 rounded-lg bg-blip-orange hover:bg-blip-orangeHover text-white text-xs font-bold" id="btn-cloud-connect" type="button">Simpan Konfigurasi &amp; Hubungkan</button>
+<button class="px-4 py-2 rounded-lg bg-blip-panel border border-blip-border text-gray-300 text-xs font-semibold" id="btn-cloud-disconnect" type="button">Putuskan koneksi</button>
+<span class="text-[10px] text-gray-500">Key ini boleh dipakai di browser; jangan gunakan service_role / secret key.</span>
+</div>
+<div class="border-t border-blip-border pt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+<div class="space-y-2.5">
+<h4 class="text-xs font-bold text-blip-gold">Akun teknisi</h4>
+<input autocomplete="name" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white focus:border-blip-orange focus:outline-none" id="cloud-full-name" placeholder="Nama lengkap teknisi" type="text"/>
+<input autocomplete="username" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white focus:border-blip-orange focus:outline-none" id="cloud-email" placeholder="Email" type="email"/>
+<input autocomplete="current-password" class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white focus:border-blip-orange focus:outline-none" id="cloud-password" placeholder="Password (minimal 6 karakter)" type="password"/>
+<div class="flex flex-wrap gap-2">
+<button class="px-3 py-2 rounded-lg bg-blip-panel border border-blip-border text-white text-xs font-semibold" id="btn-cloud-signup" type="button">Daftar akun</button>
+<button class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold" id="btn-cloud-login" type="button">Login</button>
+<button class="hidden px-3 py-2 rounded-lg bg-rose-900/70 border border-rose-700 text-rose-200 text-xs font-semibold" id="btn-cloud-logout" type="button">Logout</button>
+</div>
+<p class="text-[11px] text-gray-400" id="cloud-user-status">Belum login.</p>
+</div>
+<div class="space-y-2.5">
+<h4 class="text-xs font-bold text-blip-gold">Tim / organisasi</h4>
+<input class="w-full bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white focus:border-blip-orange focus:outline-none" id="cloud-team-name" placeholder="Nama tim, contoh: Tim Teknisi NTB" type="text"/>
+<button class="w-full px-3 py-2 rounded-lg bg-blip-orange hover:bg-blip-orangeHover text-white text-xs font-bold" id="btn-cloud-create-team" type="button">Buat tim baru (Admin)</button>
+<div class="flex gap-2">
+<input class="min-w-0 flex-1 bg-blip-panel border border-blip-border rounded-lg px-3 py-2 text-xs text-white uppercase focus:border-blip-orange focus:outline-none" id="cloud-invite-code" placeholder="Kode undangan tim" type="text"/>
+<button class="px-3 py-2 rounded-lg bg-blip-panel border border-blip-border text-white text-xs font-semibold" id="btn-cloud-join-team" type="button">Gabung</button>
+</div>
+<div class="rounded-lg bg-blip-panel border border-blip-border p-3 text-[11px] text-gray-400" id="cloud-team-status">Belum tergabung dalam tim.</div>
+</div>
+</div>
+<div class="border-t border-blip-border pt-3 flex flex-wrap justify-between items-center gap-2">
+<p class="text-[10px] text-gray-500">Quick Report masuk ke cloud saat disimpan. Daily Report disinkronkan sebagai snapshot aktivitas (tanpa foto/base64).</p>
+<button class="px-3 py-2 rounded-lg bg-blip-panel border border-blip-border text-blip-gold text-xs font-semibold" id="btn-cloud-refresh" type="button">Refresh rekap tim</button>
 </div>
 
+<div class="space-y-2" id="cloud-records-list">
+<div class="rounded-xl border border-blip-border bg-blip-panel p-4 text-center text-[11px] text-gray-500">Hubungkan Supabase dan login untuk melihat arsip tim.</div>
+</div>
+<div class="space-y-2" id="cloud-daily-list"></div>
+<p aria-live="polite" class="text-[11px] text-gray-400" id="cloud-feedback" role="status"></p>
+</div>
 <div class="bg-blip-panel border border-blip-border rounded-xl p-3">
-  <div class="text-xs font-bold text-white mb-2">Arsip lokal perangkat ini (IndexedDB)</div>
-  <div class="space-y-3" id="archive-list">
+<div class="text-xs font-bold text-white mb-2">Arsip lokal perangkat ini (IndexedDB)</div>
+<div class="space-y-3" id="archive-list">
 <div class="bg-blip-panel border border-blip-border rounded-2xl p-8 text-center text-xs text-gray-500">
             Belum ada riwayat tersimpan di database lokal.
           </div>
 </div>
-</section>
+</div></section>
 </div>
 </main>
 <!-- TOAST NOTIFICATION -->
@@ -1025,6 +1023,9 @@
     document.body.classList.toggle('auth-open', !!currentUser && !recoveryMode);
     $('superadmin-panel').hidden = currentProfile?.role !== 'superadmin' || !currentUser || recoveryMode;
     if ($('superadmin-panel').hidden) $('superadmin-results').replaceChildren();
+    $('nav-superadmin').hidden = $('superadmin-panel').hidden;
+    if ($('nav-superadmin').hidden && !$('mod-superadmin').classList.contains('hidden')) document.querySelector('[data-module=performance]').click();
+    perfEpoch++; perfRows=[]; $('perf-output').replaceChildren(); $('perf-message').textContent='Menunggu akun dan tim...';
     const displayName = currentProfile?.full_name || currentUser?.user_metadata?.full_name || currentUser?.email || '';
     $('sidebar-user').textContent = displayName || '—';
     $('sidebar-role').textContent = currentUser ? `${currentProfile?.role || 'Akun'} · ${currentTeam?.name || 'Belum punya tim'}` : '';
@@ -1090,6 +1091,7 @@
     }
     membershipReady = true;
     renderAccount();
+    if (!$ ('mod-performance').classList.contains('hidden')) loadPerformance();
     if (currentTeam) {
       setBadge('Cloud terhubung · ' + currentTeam.name, 'ok');
       await syncPendingReports();
@@ -1232,6 +1234,7 @@
       onConflict: 'team_id,source,source_ref', ignoreDuplicates: true
     });
     if (error) throw error;
+    if (!$('mod-performance').classList.contains('hidden')) loadPerformance();
     return { ok: true };
   }
   async function enqueueQuickReport(payload) {
@@ -1370,7 +1373,20 @@
       if(member.role!=='superadmin' && member.team_id){const select=document.createElement('select');select.className='bg-gray-800 text-white rounded p-1';for(const role of ['admin','technician']){const o=document.createElement('option');o.value=role;o.textContent=role;select.append(o);}select.value=member.role;const b=document.createElement('button');b.textContent='Ubah role';b.className='text-blip-gold';b.onclick=()=>runAction(async()=>{if(!confirm('Ubah role anggota ini?'))return;const {error}=await client.rpc('blip_set_member_role',{p_user:member.id,p_role:select.value});if(error)throw error;await loadSuperAdmin();});row.append(select,b);}root.append(row);
     }
   }
+  let perfEpoch=0, perfRows=[], perfNames=new Map(), perfTeams=new Map();
+  const perfDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  function perfPeriod(){const now=new Date(), start=new Date(now); const p=$('perf-period').value;if(p==='custom')return;if(p==='month')start.setDate(1);if(p==='week')start.setDate(start.getDate()-((start.getDay()+6)%7));$('perf-from').value=perfDate(start);$('perf-to').value=perfDate(now);}
+  function perfOptions(id, entries){const el=$(id),old=el.value;el.replaceChildren(new Option('Semua',''));for(const [v,n] of entries)el.add(new Option(n,v));if([...el.options].some(o=>o.value===old))el.value=old;}
+  const perfName=id=>perfNames.get(id)||`Akun ${id.slice(0,8)}`;
+  async function loadPerformance(){const epoch=++perfEpoch;perfRows=[];$('perf-output').replaceChildren();const msg=$('perf-message');if(!client||!currentUser||!membershipReady||!currentProfile?.team_id){msg.textContent='Login dan bergabung dengan tim untuk melihat performa.';return;}const from=$('perf-from').value,to=$('perf-to').value;if(!from||!to||from>to){msg.textContent='Rentang tanggal tidak valid.';return;}msg.textContent='Memuat data cloud...';const uid=currentUser.id,role=currentProfile.role,team=currentProfile.team_id;try{const rows=[];for(let offset=0;;offset+=500){let q=client.from('work_reports').select('id,created_by,team_id,report_date,activity,status,start_time,end_time,technician_names').eq('source','quick_report').gte('report_date',from).lte('report_date',to).order('id').range(offset,offset+499);if(role!=='superadmin')q=q.eq('team_id',team);if(role!=='admin'&&role!=='superadmin')q=q.eq('created_by',uid);const {data,error}=await q;if(error)throw error;if(epoch!==perfEpoch)return;rows.push(...data);if(data.length<500)break;}
+    const names=new Map([[uid,currentProfile.full_name||currentUser.email||'Akun saya']]), teams=new Map([[team,currentTeam?.name||'Tim saya']]);const ids=[...new Set(rows.map(r=>r.created_by))];for(let i=0;i<ids.length;i+=100){const {data,error}=await client.from('profiles').select('id,full_name').in('id',ids.slice(i,i+100));if(error)throw error;for(const p of data)if(p.full_name)names.set(p.id,p.full_name);}
+    const tids=[...new Set(rows.map(r=>r.team_id))];for(let i=0;i<tids.length;i+=100){const {data,error}=await client.from('teams').select('id,name').in('id',tids.slice(i,i+100));if(error)throw error;for(const t of data)teams.set(t.id,t.name);}
+    if(epoch!==perfEpoch||currentUser?.id!==uid)return;perfRows=rows;perfNames=names;perfTeams=teams;perfOptions('perf-user',ids.map(id=>[id,perfName(id)]));perfOptions('perf-team',tids.map(id=>[id,teams.get(id)||id.slice(0,8)]));perfOptions('perf-activity',[...new Set(rows.map(r=>r.activity||'Tanpa aktivitas'))].sort().map(x=>[x,x]));perfOptions('perf-status',[...new Set(rows.map(r=>(r.status||'Tidak diketahui').trim().toLowerCase()))].sort().map(x=>[x,x]));msg.textContent=`${rows.length} laporan cloud • ${new Date().toLocaleTimeString('id-ID')}`;renderPerformance();}catch(e){if(epoch===perfEpoch)msg.textContent='Gagal memuat: '+e.message;}}
+  function renderPerformance(){const root=$('perf-output');root.replaceChildren();const rows=perfRows.filter(r=>(!$('perf-user').value||r.created_by===$('perf-user').value)&&(!$('perf-team').value||r.team_id===$('perf-team').value)&&(!$('perf-activity').value||(r.activity||'Tanpa aktivitas')===$('perf-activity').value)&&(!$('perf-status').value||(r.status||'Tidak diketahui').trim().toLowerCase()===$('perf-status').value));const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};const status=r=>(r.status||'').trim().toLowerCase();const mins=r=>{if(!r.start_time||!r.end_time)return null;const parse=t=>{const [h,m,s=0]=t.split(':').map(Number);return h*60+m+s/60;};const d=parse(r.end_time)-parse(r.start_time);return Number.isFinite(d)&&d>=0?d:null;};const stats=a=>{const done=a.filter(r=>status(r)==='done').length,pending=a.filter(r=>status(r)==='pending').length,d=a.map(mins).filter(x=>x!==null),sum=d.reduce((x,y)=>x+y,0);return [a.length,done,pending,a.length-done-pending,a.length?Math.round(done/a.length*100)+'%':'—',Math.round(sum)+' mnt',d.length?Math.round(sum/d.length)+' mnt':'—'];};const labels=['Total','Done','Pending','Status lain','Completion rate','Total durasi','Rata-rata durasi'];const grid=el('div','grid grid-cols-2 sm:grid-cols-4 gap-3');stats(rows).forEach((v,i)=>{const card=el('div','bg-blip-panel border border-blip-border rounded-xl p-4');card.append(el('div','text-xs text-gray-400',labels[i]),el('div','text-xl font-bold text-blip-orange',String(v)));grid.append(card);});root.append(grid);const groups=new Map();for(const r of rows){if(!groups.has(r.created_by))groups.set(r.created_by,[]);groups.get(r.created_by).push(r);}const panel=el('div','bg-blip-panel rounded-xl p-4 space-y-3');panel.append(el('h2','font-bold text-white','Aktivitas per akun'));for(const [id,a] of [...groups].sort((x,y)=>y[1].length-x[1].length)){const line=el('div','text-sm text-white',`${perfName(id)} — ${a.length} laporan`),bar=el('div','bg-blip-card rounded h-2'),fill=el('div','bg-blip-orange rounded h-2');fill.style.width=(100*a.length/Math.max(1,...[...groups.values()].map(x=>x.length)))+'%';bar.append(fill);panel.append(line,bar);}root.append(panel);const wrap=el('div','overflow-x-auto bg-blip-panel rounded-xl p-4'),table=el('table','w-full text-xs text-white text-left');const tr=vals=>{const row=el('tr','border-b border-blip-border');for(const v of vals)row.append(el('td','p-2 whitespace-nowrap',String(v)));return row;};table.append(tr(['Akun',...labels]));for(const [id,a] of groups)table.append(tr([perfName(id),...stats(a)]));wrap.append(table);root.append(wrap);const acts=new Map();for(const r of rows){const k=r.activity||'Tanpa aktivitas';acts.set(k,(acts.get(k)||0)+1);}const dist=el('div','bg-blip-panel rounded-xl p-4 space-y-2');dist.append(el('h2','font-bold text-white','Distribusi aktivitas'));for(const [k,v] of [...acts].sort((a,b)=>b[1]-a[1]))dist.append(el('p','text-sm text-gray-300',`${k}: ${v} (${Math.round(v/rows.length*100)}%)`));root.append(dist);const hist=el('div','overflow-x-auto bg-blip-panel rounded-xl p-4'),ht=el('table','w-full text-xs text-white text-left');ht.append(tr(['Tanggal','Akun','Aktivitas','Status','Durasi']));for(const r of [...rows].sort((a,b)=>b.report_date.localeCompare(a.report_date)).slice(0,100))ht.append(tr([r.report_date,perfName(r.created_by),r.activity||'—',r.status||'—',mins(r)===null?'—':Math.round(mins(r))+' mnt']));hist.append(el('h2','font-bold text-white','Riwayat (maks. 100 terbaru)'),ht);root.append(hist,el('p','text-xs text-gray-400','Durasi lintas tengah malam atau tidak valid dikecualikan. Jumlah laporan bukan ukuran kualitas pekerjaan.'));}
+  function bindPerformance(){perfPeriod();$('perf-period').onchange=()=>{perfPeriod();loadPerformance();};for(const id of ['perf-from','perf-to'])$(id).onchange=()=>{$('perf-period').value='custom';loadPerformance();};for(const id of ['perf-user','perf-team','perf-activity','perf-status'])$(id).onchange=renderPerformance;$('perf-refresh').onclick=loadPerformance;document.querySelector('[data-module=performance]').addEventListener('click',loadPerformance);$('nav-superadmin').addEventListener('click',()=>runAction(loadSuperAdmin));}
+
   function bindUI() {
+    bindPerformance();
     $('superadmin-refresh').onclick=()=>runAction(loadSuperAdmin);
     const gateAction = async (action) => {
       const buttons = $('gate-form').querySelectorAll('button'); buttons.forEach(b=>b.disabled=true);
@@ -1416,7 +1432,6 @@
   document.addEventListener('DOMContentLoaded', bindUI);
 })();
 </script>
-
 <script>
 (function () {
   const decodeHtml = (encoded) => {
