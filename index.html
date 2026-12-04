@@ -885,324 +885,6 @@
     document.getElementById('btn-qr-sync-daily').addEventListener('click', saveQuickReportAndSyncDaily);
 
     // =========================================================================
-    // 4. DAILY REPORT TEKNIS LOGIC
-    // =========================================================================
-    let drMode = 'office';
-    let drTempPhotos = [];
-    document.getElementById('dr-date').value = SharedCore.todayISO();
-
-    document.querySelectorAll('.dr-mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        drMode = btn.dataset.drMode;
-        document.querySelectorAll('.dr-mode-btn').forEach(b => {
-          b.classList.remove('bg-blip-orange', 'text-white');
-          b.classList.add('bg-blip-panel', 'text-gray-300', 'border', 'border-blip-border');
-        });
-        btn.classList.add('bg-blip-orange', 'text-white');
-        btn.classList.remove('bg-blip-panel', 'text-gray-300', 'border', 'border-blip-border');
-
-        if (drMode === 'office') {
-          document.getElementById('dr-office-wrap').classList.remove('hidden');
-          document.getElementById('dr-field-wrap').classList.add('hidden');
-          document.getElementById('dr-photo-upload-wrap').classList.add('hidden');
-        } else {
-          document.getElementById('dr-office-wrap').classList.add('hidden');
-          document.getElementById('dr-field-wrap').classList.remove('hidden');
-          document.getElementById('dr-photo-upload-wrap').classList.remove('hidden');
-        }
-      });
-    });
-
-    document.getElementById('dr-site-photos').addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files).slice(0, 6);
-      drTempPhotos = await Promise.all(files.map(f => new Promise(res => {
-        const reader = new FileReader();
-        reader.onload = () => res(reader.result);
-        reader.readAsDataURL(f);
-      })));
-      document.getElementById('dr-temp-photo-count').textContent = `${drTempPhotos.length} foto dipilih`;
-    });
-
-    document.getElementById('btn-dr-add-activity').addEventListener('click', () => {
-      const start = document.getElementById('dr-act-start').value;
-      const end = document.getElementById('dr-act-end').value;
-      const title = drMode === 'office'
-        ? document.getElementById('dr-office-select').value
-        : (document.getElementById('dr-site-name').value.trim() || 'Kunjungan Site');
-      const desc = document.getElementById('dr-act-desc').value.trim() || '-';
-
-      SharedCore.dailyActivities.push({
-        start, end, title, desc,
-        photos: drMode === 'field' ? [...drTempPhotos] : []
-      });
-
-      // Reset form inputs after adding
-      document.getElementById('dr-site-name').value = '';
-      document.getElementById('dr-act-desc').value = '';
-      document.getElementById('dr-site-photos').value = '';
-      drTempPhotos = [];
-      document.getElementById('dr-temp-photo-count').textContent = '0 foto dipilih';
-
-      renderDailyTable();
-      SharedCore.showToast('Aktivitas ditambahkan ke Daily Report.');
-    });
-
-    function renderDailyTable() {
-      const tbody = document.getElementById('dr-activity-tbody');
-      const prevBody = document.getElementById('dr-preview-table-body');
-      const prevPhotos = document.getElementById('dr-preview-photos');
-      document.getElementById('dr-list-count').textContent = SharedCore.dailyActivities.length;
-
-      document.getElementById('dr-preview-meta').innerHTML = `
-        <div><strong>Tanggal:</strong> ${SharedCore.formatIndoDate(document.getElementById('dr-date').value)}</div>
-        <div><strong>Teknisi:</strong> ${document.getElementById('dr-tech').value} (${document.getElementById('dr-division').value})</div>
-      `;
-
-      if (!SharedCore.dailyActivities.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-500">Belum ada aktivitas.</td></tr>`;
-        prevBody.innerHTML = '';
-        prevPhotos.innerHTML = '';
-        return;
-      }
-
-      tbody.innerHTML = SharedCore.dailyActivities.map((item, idx) => `
-        <tr>
-          <td class="py-2 px-2">${idx + 1}</td>
-          <td class="py-2 px-2 font-mono">${item.start} - ${item.end}</td>
-          <td class="py-2 px-2 font-semibold text-white">${item.title}</td>
-          <td class="py-2 px-2 text-gray-300">${item.desc}</td>
-          <td class="py-2 px-2 text-center">${item.photos.length} foto</td>
-          <td class="py-2 px-2 text-center">
-            <button onclick="SharedCore.dailyActivities.splice(${idx}, 1); renderDailyTable();" class="text-rose-400 hover:underline">Hapus</button>
-          </td>
-        </tr>
-      `).join('');
-
-      prevBody.innerHTML = SharedCore.dailyActivities.map((item, idx) => `
-        <tr>
-          <td class="border border-black p-1.5 text-center">${idx + 1}</td>
-          <td class="border border-black p-1.5 text-center">${item.start} - ${item.end}</td>
-          <td class="border border-black p-1.5 font-semibold">${item.title}</td>
-          <td class="border border-black p-1.5">${item.desc}</td>
-        </tr>
-      `).join('');
-
-      prevPhotos.innerHTML = SharedCore.dailyActivities
-        .filter(a => a.photos.length > 0)
-        .map(a => `
-          <div class="border border-black p-2">
-            <div class="text-center font-bold text-xs mb-2">${a.title}</div>
-            <div class="grid grid-cols-2 gap-2">
-              ${a.photos.map(src => `<img src="${src}" class="w-full h-40 object-cover border border-gray-300" />`).join('')}
-            </div>
-          </div>
-        `).join('');
-    }
-
-    document.getElementById('btn-dr-clear').addEventListener('click', () => {
-      SharedCore.dailyActivities = [];
-      renderDailyTable();
-    });
-
-    document.getElementById('btn-dr-toggle-preview').addEventListener('click', () => {
-      renderDailyTable();
-      document.getElementById('dr-preview-box').classList.toggle('hidden');
-    });
-
-    document.getElementById('btn-dr-export-pdf').addEventListener('click', () => {
-      renderDailyTable();
-      document.getElementById('dr-preview-box').classList.remove('hidden');
-      window.print();
-    });
-
-    document.getElementById('btn-dr-export-docx').addEventListener('click', async () => {
-      const dateStr = SharedCore.formatIndoDate(document.getElementById('dr-date').value);
-      const tech = document.getElementById('dr-tech').value;
-      const rows = [['No', 'Waktu', 'Kegiatan / Site', 'Keterangan']];
-      SharedCore.dailyActivities.forEach((a, i) => {
-        rows.push([String(i + 1), `${a.start} - ${a.end}`, a.title, a.desc]);
-      });
-
-      await SharedCore.generateSimpleDocx({
-        filename: `Daily_Report_${tech.replace(/\s+/g, '_')}_${document.getElementById('dr-date').value}.docx`,
-        title: 'LAPORAN KEGIATAN HARIAN',
-        subtitle: 'PT BLiP Integrator Provider — Technical Support',
-        paragraphs: [`Tanggal: ${dateStr}`, `Teknisi: ${tech}`],
-        tables: [{ heading: 'Rincian Aktivitas Harian', hasHeader: true, rows }]
-      });
-      await SharedCore.saveRecord({
-        module: 'Daily Report',
-        title: `Daily Report - ${tech}`,
-        summary: `${SharedCore.dailyActivities.length} aktivitas tercatat`,
-        date: dateStr
-      });
-      SharedCore.showToast('DOCX Daily Report berhasil diunduh!');
-    });
-
-    // =========================================================================
-    // 5. DOCUWORK LOGIC (CONOTA CAM METADATA, PASTE, GROUP BY SITE)
-    // =========================================================================
-    const dwDropzone = document.getElementById('dw-dropzone');
-    const dwFileInput = document.getElementById('dw-file-input');
-
-    dwDropzone.addEventListener('click', () => dwFileInput.click());
-    dwFileInput.addEventListener('change', (e) => handleDocuWorkFiles(e.target.files));
-
-    window.addEventListener('paste', (e) => {
-      if (document.getElementById('mod-docuwork').classList.contains('hidden')) return;
-      const items = e.clipboardData?.items || [];
-      const files = [];
-      for (const it of items) {
-        if (it.type.startsWith('image/')) files.push(it.getAsFile());
-      }
-      if (files.length) handleDocuWorkFiles(files);
-    });
-
-    async function parseConotaMeta(file) {
-      let siteName = '';
-      let caption = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
-      let gps = '';
-      let dateStr = '';
-
-      try {
-        if (window.exifr) {
-          const exif = await exifr.parse(file, { userComment: true, gps: true });
-          if (exif) {
-            if (exif.latitude && exif.longitude) {
-              gps = `${exif.latitude.toFixed(6)}, ${exif.longitude.toFixed(6)}`;
-            }
-            if (exif.DateTimeOriginal) {
-              dateStr = new Date(exif.DateTimeOriginal).toLocaleString('id-ID');
-            }
-            const rawComment = exif.UserComment || exif.ImageDescription || '';
-            if (typeof rawComment === 'string' && rawComment.trim()) {
-              // Conota Cam convention: Line 1 = BLiP (omitted), Line 2 = Site/Session, Line 3 = Description
-              const lines = rawComment.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-              const filtered = lines[0]?.toLowerCase() === 'blip' ? lines.slice(1) : lines;
-              if (filtered[0]) siteName = filtered[0];
-              if (filtered[1]) caption = filtered[1];
-            }
-          }
-        }
-      } catch (_) {}
-
-      const fallbackSite = document.getElementById('dw-default-site').value.trim();
-      return {
-        id: Math.random().toString(36).slice(2),
-        siteName: siteName || fallbackSite || 'SITE BELUM DINAMAI',
-        caption,
-        gps,
-        dateStr
-      };
-    }
-
-    async function handleDocuWorkFiles(fileList) {
-      const files = Array.from(fileList);
-      for (const f of files) {
-        const meta = await parseConotaMeta(f);
-        const dataUrl = await new Promise(res => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.readAsDataURL(f);
-        });
-        SharedCore.dwItems.push({ ...meta, dataUrl });
-      }
-      renderDocuWorkSites();
-      SharedCore.showToast(`${files.length} foto diproses ke DocuWork.`);
-    }
-
-    function renderDocuWorkSites() {
-      const container = document.getElementById('dw-sites-container');
-      if (!SharedCore.dwItems.length) {
-        container.innerHTML = `<div class="bg-blip-panel border border-blip-border rounded-2xl p-8 text-center text-xs text-gray-500">Belum ada foto diunggah.</div>`;
-        return;
-      }
-
-      // Group items by siteName
-      const groups = {};
-      SharedCore.dwItems.forEach(item => {
-        if (!groups[item.siteName]) groups[item.siteName] = [];
-        groups[item.siteName].push(item);
-      });
-
-      container.innerHTML = Object.entries(groups).map(([site, items]) => `
-        <div class="bg-blip-card border border-blip-border rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between border-b border-blip-border pb-2">
-            <div>
-              <span class="text-xs font-bold text-blip-gold uppercase tracking-wide">${site}</span>
-              <span class="ml-2 text-[11px] text-gray-400">(${items.length} foto • Tabel 2 Kolom)</span>
-            </div>
-            <button onclick="SharedCore.dwItems = SharedCore.dwItems.filter(x => x.siteName !== '${site.replace(/'/g, "\\'")}'); renderDocuWorkSites();" class="text-xs text-rose-400 hover:underline">Hapus Site</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            ${items.map(it => `
-              <div class="bg-blip-panel border border-blip-border rounded-xl p-2.5 space-y-2">
-                <img src="${it.dataUrl}" class="w-full h-44 object-cover rounded-lg" />
-                <input type="text" value="${it.caption}" onchange="const found = SharedCore.dwItems.find(x => x.id === '${it.id}'); if(found) found.caption = this.value;" class="w-full bg-blip-bg border border-blip-border rounded px-2.5 py-1 text-xs text-white focus:border-blip-orange focus:outline-none" />
-                <div class="flex justify-between text-[10px] text-gray-500">
-                  <span>${it.dateStr || 'Metadata Waktu'}</span>
-                  <span>${it.gps || ''}</span>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('btn-dw-apply-site').addEventListener('click', () => {
-      const val = document.getElementById('dw-default-site').value.trim();
-      if (!val) return;
-      SharedCore.dwItems.forEach(it => {
-        if (it.siteName === 'SITE BELUM DINAMAI') it.siteName = val;
-      });
-      renderDocuWorkSites();
-      SharedCore.showToast(`Nama site "${val}" diterapkan.`);
-    });
-
-    document.getElementById('btn-dw-save-db').addEventListener('click', async () => {
-      const sites = [...new Set(SharedCore.dwItems.map(x => x.siteName))];
-      await SharedCore.saveRecord({
-        module: 'DocuWork',
-        title: `Rekap Dokumentasi (${sites.join(', ') || 'Kosong'})`,
-        summary: `${SharedCore.dwItems.length} foto dalam ${sites.length} tabel site`,
-        date: SharedCore.formatIndoDate(SharedCore.todayISO())
-      });
-      SharedCore.showToast('Rekap DocuWork disimpan ke Database UI!');
-    });
-
-    document.getElementById('btn-dw-export-docx').addEventListener('click', async () => {
-      if (!SharedCore.dwItems.length) {
-        SharedCore.showToast('Unggah foto terlebih dahulu sebelum ekspor.');
-        return;
-      }
-      const groups = {};
-      SharedCore.dwItems.forEach(item => {
-        if (!groups[item.siteName]) groups[item.siteName] = [];
-        groups[item.siteName].push(item);
-      });
-
-      const tables = Object.entries(groups).map(([site, items]) => {
-        const rows = [];
-        for (let i = 0; i < items.length; i += 2) {
-          const left = `[Foto] ${items[i].caption}`;
-          const right = items[i + 1] ? `[Foto] ${items[i + 1].caption}` : '';
-          rows.push([left, right]);
-        }
-        return { heading: `DOKUMENTASI SITE: ${site}`, hasHeader: false, rows };
-      });
-
-      await SharedCore.generateSimpleDocx({
-        filename: `DocuWork_BLiP_${SharedCore.todayISO()}.docx`,
-        title: 'DOKUMENTASI PEKERJAAN LAPANGAN',
-        subtitle: 'PT BLiP Integrator Provider',
-        paragraphs: [`Tanggal Ekspor: ${SharedCore.formatIndoDate(SharedCore.todayISO())}`],
-        tables
-      });
-      SharedCore.showToast('File DOCX DocuWork (tabel terpisah per site) berhasil dibuat!');
-    });
-
-    // =========================================================================
     // 6. INSTALASI BLUEPRINT EXPORT
     // =========================================================================
     document.getElementById('btn-inst-export-docx').addEventListener('click', async () => {
@@ -1268,7 +950,6 @@
     // Initialize App
     renderTechChips();
     updateQuickReportPreview();
-    renderDailyTable();
     SharedCore.initDB();
   </script>
 <script>
@@ -1280,6 +961,8 @@
   let currentProfile = null;
   let currentTeam = null;
   let authSubscription = null;
+  let membershipReady = false;
+  let membershipBusy = false;
   const $ = id => document.getElementById(id);
 
   function say(message, isError = false) {
@@ -1311,6 +994,10 @@
     else localStorage.removeItem(QUEUE_KEY);
   }
   function renderAccount() {
+    const locked = !currentUser || !membershipReady || membershipBusy || !!currentProfile?.team_id;
+    for (const id of ['btn-cloud-create-team','btn-cloud-join-team','cloud-team-name','cloud-invite-code']) {
+      const el = $(id); if (el) { el.disabled = locked; el.classList.toggle('opacity-50', locked); }
+    }
     const userEl = $('cloud-user-status');
     const logout = $('btn-cloud-logout');
     const teamEl = $('cloud-team-status');
@@ -1335,13 +1022,15 @@
         });
         teamEl.append(name, code, copy);
       } else {
-        teamEl.textContent = currentUser ? 'Akun sudah login, tetapi belum tergabung dalam tim. Buat tim baru atau masukkan kode undangan.' : 'Login terlebih dahulu untuk mengelola tim.';
+        teamEl.textContent = currentUser ? (!membershipReady ? 'Memeriksa keanggotaan tim...' : currentProfile?.team_id ? 'Keanggotaan ditemukan, tetapi detail tim belum tersedia.' : 'Akun sudah login, tetapi belum tergabung dalam tim. Buat tim baru atau masukkan kode undangan.') : 'Login terlebih dahulu untuk mengelola tim.';
       }
     }
   }
   async function refreshContext() {
+    membershipReady = false;
     currentProfile = null;
     currentTeam = null;
+    renderAccount();
     if (!client || !currentUser) { renderAccount(); return; }
     const { data: profile, error: profileError } = await client.from('profiles')
       .select('id, full_name, team_id, role').eq('id', currentUser.id).maybeSingle();
@@ -1353,6 +1042,7 @@
       if (teamError) throw teamError;
       currentTeam = team || null;
     }
+    membershipReady = true;
     renderAccount();
     if (currentTeam) {
       setBadge('Cloud terhubung · ' + currentTeam.name, 'ok');
@@ -1428,26 +1118,42 @@
   async function createTeam() {
     await ensureConnected();
     if (!currentUser) throw new Error('Login terlebih dahulu.');
+    if (membershipBusy) return;
+    membershipBusy = true; renderAccount();
+    try {
+    await refreshContext();
+    if (currentProfile?.team_id) { say('Akun sudah tergabung dalam tim. Tidak perlu bergabung lagi.'); return; }
     const teamName = ($('cloud-team-name')?.value || '').trim();
     const fullName = ($('cloud-full-name')?.value || '').trim();
     if (!teamName) throw new Error('Nama tim wajib diisi.');
     const { data, error } = await client.rpc('create_team_for_current_user', { p_team_name: teamName, p_full_name: fullName || null });
+    if (error?.message === 'Already in a team') { await refreshContext(); say('Akun sudah tergabung dalam tim.'); return; }
     if (error) throw error;
     await refreshContext();
     const row = Array.isArray(data) ? data[0] : data;
     say(`Tim berhasil dibuat. Bagikan kode undangan ${row?.invite_code || ''} kepada teknisi lain.`);
+      } finally { membershipBusy = false; renderAccount(); }
   }
+
   async function joinTeam() {
     await ensureConnected();
     if (!currentUser) throw new Error('Login terlebih dahulu.');
+    if (membershipBusy) return;
+    membershipBusy = true; renderAccount();
+    try {
+    await refreshContext();
+    if (currentProfile?.team_id) { say('Akun sudah tergabung dalam tim. Tidak perlu bergabung lagi.'); return; }
     const inviteCode = ($('cloud-invite-code')?.value || '').trim().toUpperCase();
     const fullName = ($('cloud-full-name')?.value || '').trim();
     if (!inviteCode) throw new Error('Masukkan kode undangan tim.');
     const { error } = await client.rpc('join_team_with_invite', { p_invite_code: inviteCode, p_full_name: fullName || null });
+    if (error?.message === 'Already in a team') { await refreshContext(); say('Akun sudah tergabung dalam tim.'); return; }
     if (error) throw error;
     await refreshContext();
     say('Berhasil bergabung ke tim. Rekap tim sudah bisa diakses.');
+      } finally { membershipBusy = false; renderAccount(); }
   }
+
   async function uploadQuickReport(payload) {
     if (!client || !currentUser || !currentTeam) return { ok: false, reason: 'not-ready' };
     const row = {
@@ -1612,7 +1318,7 @@
     $('btn-cloud-logout')?.addEventListener('click', () => runAction(signOut));
     $('btn-cloud-create-team')?.addEventListener('click', () => runAction(createTeam));
     $('btn-cloud-join-team')?.addEventListener('click', () => runAction(joinTeam));
-    $('btn-cloud-refresh')?.addEventListener('click', () => runAction(async () => { await syncPendingReports(); await refreshCloudRecords(); say('Rekap cloud diperbarui.'); }));
+    $('btn-cloud-refresh')?.addEventListener('click', () => runAction(async () => { await refreshContext(); say('Status akun dan rekap cloud diperbarui.'); }));
     renderAccount();
   }
   window.BLiPCloud = {
