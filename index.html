@@ -66,8 +66,9 @@
       .no-print { display: none !important; }
     }
   </style>
-</head>
+<style>body:not(.auth-open)>header,body:not(.auth-open)>aside,body:not(.auth-open)>main,body:not(.auth-open)>#sidebar-backdrop{display:none!important}#auth-gate{position:fixed;inset:0;z-index:9999;background:#181818;display:grid;place-items:center;overflow:auto;padding:20px}body.auth-open #auth-gate{display:none}#auth-gate input{width:100%;background:#1c1c1c;border:1px solid #444;border-radius:8px;padding:12px;color:white}#auth-gate button{padding:10px;border-radius:8px}#auth-gate button:disabled{opacity:.5}</style></head>
 <body class="min-h-screen flex flex-col md:flex-row bg-blip-bg text-gray-100">
+<section id="auth-gate" aria-label="Login BLiP"><div style="width:min(100%,420px);background:#242424;border:1px solid #383838;border-radius:18px;padding:28px" class="space-y-4"><div class="text-center"><div style="background:#FB5F08;width:48px;height:48px;border-radius:12px;margin:auto;display:grid;place-items:center;font-size:26px;font-weight:bold">B</div><h1 class="text-2xl font-bold mt-3">BLiP Field Ops</h1><p class="text-xs text-gray-400">Technical Operations · v1.1</p></div><form id="gate-form" class="space-y-3"><label class="block text-xs">Nama lengkap (untuk registrasi)<input id="gate-name" autocomplete="name"></label><label class="block text-xs">Email<input id="gate-email" type="email" autocomplete="username" required></label><label class="block text-xs">Password<input id="gate-password" type="password" autocomplete="current-password"></label><button id="gate-login" type="submit" class="w-full bg-blip-orange font-bold">Sign In</button><button id="gate-register" type="button" class="w-full border border-blip-border">Daftar akun</button><button id="gate-reset" type="button" class="w-full text-blip-gold text-xs">Lupa password?</button><button id="gate-new-password" type="button" class="w-full bg-blip-orange" hidden>Simpan password baru</button></form><p id="gate-feedback" role="status" class="text-xs text-gray-300">Memeriksa sesi...</p><p class="text-center text-xs text-gray-500">Secured by Supabase Authentication</p></div></section>
 <!-- MOBILE TOP BAR -->
 <header class="md:hidden flex items-center justify-between px-4 py-3 bg-blip-panel border-b border-blip-border sticky top-0 z-40 no-print">
 <div class="flex items-center gap-2.5">
@@ -175,9 +176,9 @@
 </div>
 <div class="flex items-center justify-between">
 <span class="text-gray-400">Teknisi Default</span>
-<span class="text-blip-gold font-medium">Irwan Setiawan</span>
+<span id="sidebar-user" class="text-blip-gold font-medium">—</span>
 </div>
-<div class="text-[10px] text-gray-500 pt-1">PT BLiP Integrator Provider • NTB</div>
+<div id="sidebar-role" class="text-gray-400"></div><button id="sidebar-profile" class="text-blip-gold mr-3">Profil & Tim</button><button id="sidebar-logout" class="text-rose-300">Logout</button><div class="text-[10px] text-gray-500 pt-1">PT BLiP Integrator Provider • NTB</div>
 </div>
 </aside>
 <!-- MAIN WORKSPACE AREA -->
@@ -697,7 +698,8 @@
       const wrap = document.getElementById('qr-tech-group');
       wrap.innerHTML = SharedCore.technicians.map(name => {
         const active = SharedCore.selectedTechs.includes(name);
-        return `<button type="button" data-tech="${name}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+        const safe = String(name).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+        return `<button type="button" data-tech="${safe}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
           active ? 'bg-blip-orange border-blip-orange text-white' : 'bg-blip-panel border-blip-border text-gray-300 hover:border-blip-gold'
         }">${name}</button>`;
       }).join('');
@@ -985,9 +987,12 @@
   let authSubscription = null;
   let membershipReady = false;
   let membershipBusy = false;
+  let recoveryMode = /type=recovery/.test(location.hash);
+  let lastIdentity = null;
   const $ = id => document.getElementById(id);
 
   function say(message, isError = false) {
+    const gate = $('gate-feedback'); if(gate) gate.textContent = message || '';
     const el = $('cloud-feedback');
     if (el) {
       el.textContent = message || '';
@@ -1007,15 +1012,28 @@
   function writeConfig(config) { localStorage.setItem(CONFIG_KEY, JSON.stringify(config)); }
   function readQueue() {
     try {
-      const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+      const q = JSON.parse(localStorage.getItem(QUEUE_KEY + ":" + (currentUser?.id || "unsigned")) || '[]');
       return Array.isArray(q) ? q : [];
     } catch (_) { return []; }
   }
   function writeQueue(q) {
-    if (q && q.length) localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
-    else localStorage.removeItem(QUEUE_KEY);
+    if (q && q.length) localStorage.setItem(QUEUE_KEY + ":" + (currentUser?.id || "unsigned"), JSON.stringify(q));
+    else localStorage.removeItem(QUEUE_KEY + ":" + (currentUser?.id || "unsigned"));
   }
   function renderAccount() {
+    document.body.classList.toggle('auth-open', !!currentUser && !recoveryMode);
+    const displayName = currentProfile?.full_name || currentUser?.user_metadata?.full_name || currentUser?.email || '';
+    $('sidebar-user').textContent = displayName || '—';
+    $('sidebar-role').textContent = currentUser ? `${currentProfile?.role || 'Akun'} · ${currentTeam?.name || 'Belum punya tim'}` : '';
+    if(currentUser && displayName && lastIdentity !== currentUser.id + displayName){
+      lastIdentity = currentUser.id + displayName;
+      SharedCore.technicians = [...new Set([displayName, ...SharedCore.technicians])];
+      SharedCore.selectedTechs = [displayName]; renderTechChips(); updateQuickReportPreview();
+    }
+    if(currentUser && $('cloud-full-name')) $('cloud-full-name').value = displayName;
+    $('gate-new-password').hidden = !recoveryMode;
+    for(const id of ['gate-login','gate-register','gate-reset']) $(id).hidden = recoveryMode;
+
     for (const id of ['btn-cloud-login','btn-cloud-signup','cloud-full-name','cloud-email','cloud-password']) {
       const el = $(id); if (el) { el.disabled = !!currentUser; el.classList.toggle('opacity-50', !!currentUser); }
     }
@@ -1095,6 +1113,8 @@
     if (authSubscription) authSubscription.unsubscribe();
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
+      if (_event === 'PASSWORD_RECOVERY') recoveryMode = true;
+      renderAccount();
       setTimeout(() => refreshContext().catch(err => { console.error(err); say(err.message, true); }), 0);
     });
     authSubscription = listener.subscription;
@@ -1332,6 +1352,23 @@
     catch (err) { console.error(err); say(err?.message || 'Terjadi kesalahan pada Cloud Database.', true); if (!currentTeam) setBadge('Cloud error', 'error'); }
   }
   function bindUI() {
+    const gateAction = async (action) => {
+      const buttons = $('gate-form').querySelectorAll('button'); buttons.forEach(b=>b.disabled=true);
+      try {
+        await ensureConnected();
+        $('cloud-email').value = $('gate-email').value.trim();
+        $('cloud-password').value = $('gate-password').value;
+        $('cloud-full-name').value = $('gate-name').value.trim();
+        if(action==='login') await signIn();
+        if(action==='register') await signUp();
+        if(action==='reset') { if(!$('gate-email').value || !$('gate-email').checkValidity()) throw new Error('Masukkan email yang valid.'); const {error}=await client.auth.resetPasswordForEmail($('gate-email').value.trim(),{redirectTo:location.origin+'/'}); if(error) throw error; say('Cek email untuk tautan reset password.'); }
+        if(action==='new') { if(!recoveryMode || !currentUser) throw new Error('Sesi pemulihan tidak valid.'); if($('gate-password').value.length<6) throw new Error('Password minimal 6 karakter.'); const {error}=await client.auth.updateUser({password:$('gate-password').value}); if(error) throw error; recoveryMode=false; renderAccount(); say('Password berhasil diperbarui.'); }
+      } catch(err){say(err.message,true);} finally {buttons.forEach(b=>b.disabled=false); $('cloud-password').value=''; $('gate-password').value='';}
+    };
+    $('gate-form').addEventListener('submit',e=>{e.preventDefault();gateAction(recoveryMode?'new':'login');});
+    $('gate-register').onclick=()=>gateAction('register'); $('gate-reset').onclick=()=>gateAction('reset'); $('gate-new-password').onclick=()=>gateAction('new');
+    $('sidebar-logout').onclick=()=>runAction(signOut); $('sidebar-profile').onclick=()=>document.querySelector('[data-module="archive"]').click();
+
     const config = configFromStorage() || {url:'https://lgmncshjohzvotpgpcbx.supabase.co',key:'sb_publishable_D5X7mcKR-VSyyMcqtrMxHQ_ug0oVrXz'};
     if (config) {
       if ($('cloud-project-url')) $('cloud-project-url').value = config.url || '';
